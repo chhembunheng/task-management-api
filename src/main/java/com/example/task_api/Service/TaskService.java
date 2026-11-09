@@ -3,6 +3,7 @@ package com.example.task_api.Service;
 
 import java.util.List;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,44 +26,73 @@ public class TaskService {
         return taskRepository.findAll();
     }
 
-    @Transactional
-    public Task createTask(Task task) {
-        return taskRepository.save(task);
-    }
+	@Transactional
+	public Task createTask(Task task) {
+		try {
+			return taskRepository.save(task);
+		} catch (DataAccessException ex) {
+			throw new ResponseStatusException(
+				HttpStatus.INTERNAL_SERVER_ERROR,
+				"Failed to create task",
+				ex
+			);
+		}
+	}
 
     public Task getTaskById(Long id) {
-        return taskRepository.findById(id)
-                .orElseThrow(() ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Task not found with ID: " + id
-                    )
-                );
+        try {
+			return taskRepository.findById(id)
+					.orElseThrow(() -> new ResponseStatusException(
+							HttpStatus.NOT_FOUND,
+							"Task not found with id: " + id
+					));
+		} catch (DataAccessException ex) {
+			throw new ResponseStatusException(
+					HttpStatus.INTERNAL_SERVER_ERROR,
+					"Failed to retrieve task",
+					ex
+			);
+		}
     }
 
     @Transactional
     public Task updateTask(Long id, Task updatedTask) {
-        Task existingTask = getTaskById(id);
+        try {
+			Task existingTask = getTaskById(id);
+			if (updatedTask.getTitle() != null) {
+				existingTask.setTitle(updatedTask.getTitle());
+			}
+			if (updatedTask.getDescription() != null) {
+				existingTask.setDescription(updatedTask.getDescription());
+			}
+			if (updatedTask.getStatus() != null) {
+				existingTask.setStatus(updatedTask.getStatus());
+			}
+			if (updatedTask.getDueDate() != null) {
+				existingTask.setDueDate(updatedTask.getDueDate());
+			}
 
-        if (updatedTask.getTitle() != null) {
-			existingTask.setTitle(updatedTask.getTitle());
+			return taskRepository.save(existingTask);
+		} catch (DataAccessException ex) {
+			throw new ResponseStatusException(
+					HttpStatus.INTERNAL_SERVER_ERROR,
+					"Failed to update task",
+					ex
+			);
 		}
-		if (updatedTask.getDescription() != null) {
-			existingTask.setDescription(updatedTask.getDescription());
-		}
-		if (updatedTask.getStatus() != null) {
-			existingTask.setStatus(updatedTask.getStatus());
-		}
-		if (updatedTask.getDueDate() != null) {
-			existingTask.setDueDate(updatedTask.getDueDate());
-		}
-
-        return taskRepository.save(existingTask);
     }
 
     @Transactional
     public void deleteTask(Long id) {
-        Task task = getTaskById(id);
-        taskRepository.delete(task);
+        try {
+			Task task = getTaskById(id);
+			taskRepository.delete(task);
+		} catch (DataAccessException ex) {
+			throw new ResponseStatusException(
+					HttpStatus.INTERNAL_SERVER_ERROR,
+					"Failed to delete task",
+					ex
+			);
+		}
     }
 }
