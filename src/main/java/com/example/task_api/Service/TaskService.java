@@ -37,9 +37,9 @@ public class TaskService {
     @Transactional
     public TaskResponse createTask(CreateTaskRequest request) {
         Task task = new Task();
-        task.setTitle(request.getTitle());
-        task.setDescription(request.getDescription());
-        task.setDueDate(request.getDueDate());
+        task.setTitle(request.title());
+		task.setDescription(request.description());
+		task.setDueDate(request.dueDate());
 
         return TaskResponse.from(taskRepository.save(task));
     }
@@ -48,20 +48,20 @@ public class TaskService {
     public TaskResponse updateTask(Long id, UpdateTaskRequest request) {
         Task task = findTaskById(id);
 
-        if (request.getTitle() != null) {
-            task.setTitle(request.getTitle());
+        if (request.title() != null) {
+            task.setTitle(request.title());
         }
 
-        if (request.getDescription() != null) {
-            task.setDescription(request.getDescription());
+        if (request.description() != null) {
+            task.setDescription(request.description());
         }
 
-        if (request.getStatus() != null) {
-            task.setStatus(request.getStatus());
+        if (request.status() != null) {
+            task.setStatus(request.status());
         }
 
-        if (request.getDueDate() != null) {
-            task.setDueDate(request.getDueDate());
+        if (request.dueDate() != null) {
+            task.setDueDate(request.dueDate());
         }
 
         return TaskResponse.from(taskRepository.save(task));
