@@ -12,6 +12,7 @@ import com.example.task_api.Dto.UpdateTaskRequest;
 import com.example.task_api.Dto.ApiResponse;
 import com.example.task_api.Service.TaskService;
 import org.springframework.context.MessageSource;
+import jakarta.validation.Valid;
 import java.util.Locale;
 
 @RestController
@@ -32,9 +33,7 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<TaskResponse>> createTask(
-            @RequestBody CreateTaskRequest request,
-            Locale locale) {
+    public ResponseEntity<ApiResponse<TaskResponse>> createTask(@Valid @RequestBody CreateTaskRequest request, Locale locale) {
 
         return ResponseEntity
             .status(HttpStatus.CREATED)
@@ -52,7 +51,7 @@ public class TaskController {
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<TaskResponse>> updateTask(
             @PathVariable Long id,
-            @RequestBody UpdateTaskRequest request,
+            @Valid @RequestBody UpdateTaskRequest request,
             Locale locale) {
 
         return ResponseEntity.ok(new ApiResponse<>(messageSource.getMessage("task.updated.successfully", null, locale), taskService.updateTask(id, request)));
