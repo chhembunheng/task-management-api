@@ -1,9 +1,17 @@
+server:
+  port: ${SERVER_PORT:8085}
+
 spring:
   application:
     name: task-management-api
 
+  messages:
+    basename: lang.messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/task_management_db
+    url: jdbc:postgresql://localhost:5433/task_management_db
     username: postgres
     password: "1234"
     driver-class-name: org.postgresql.Driver

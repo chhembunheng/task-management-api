@@ -1,14 +1,15 @@
-
 package com.example.task_api.Service;
 
 import java.util.List;
 
-import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.task_api.Dto.CreateTaskRequest;
+import com.example.task_api.Dto.TaskResponse;
+import com.example.task_api.Dto.UpdateTaskRequest;
 import com.example.task_api.Model.Task;
 import com.example.task_api.Repository.TaskRepository;
 
@@ -22,77 +23,61 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll();
+    public List<TaskResponse> getAllTasks() {
+        return taskRepository.findAll()
+            .stream()
+            .map(TaskResponse::from)
+            .toList();
     }
 
-	@Transactional
-	public Task createTask(Task task) {
-		try {
-			return taskRepository.save(task);
-		} catch (DataAccessException ex) {
-			throw new ResponseStatusException(
-				HttpStatus.INTERNAL_SERVER_ERROR,
-				"Failed to create task",
-				ex
-			);
-		}
-	}
-
-    public Task getTaskById(Long id) {
-        try {
-			return taskRepository.findById(id)
-					.orElseThrow(() -> new ResponseStatusException(
-							HttpStatus.NOT_FOUND,
-							"Task not found with id: " + id
-					));
-		} catch (DataAccessException ex) {
-			throw new ResponseStatusException(
-					HttpStatus.INTERNAL_SERVER_ERROR,
-					"Failed to retrieve task",
-					ex
-			);
-		}
+    public TaskResponse getTaskById(Long id) {
+        return TaskResponse.from(findTaskById(id));
     }
 
     @Transactional
-    public Task updateTask(Long id, Task updatedTask) {
-        try {
-			Task existingTask = getTaskById(id);
-			if (updatedTask.getTitle() != null) {
-				existingTask.setTitle(updatedTask.getTitle());
-			}
-			if (updatedTask.getDescription() != null) {
-				existingTask.setDescription(updatedTask.getDescription());
-			}
-			if (updatedTask.getStatus() != null) {
-				existingTask.setStatus(updatedTask.getStatus());
-			}
-			if (updatedTask.getDueDate() != null) {
-				existingTask.setDueDate(updatedTask.getDueDate());
-			}
+    public TaskResponse createTask(CreateTaskRequest request) {
+        Task task = new Task();
+        task.setTitle(request.getTitle());
+        task.setDescription(request.getDescription());
+        task.setDueDate(request.getDueDate());
 
-			return taskRepository.save(existingTask);
-		} catch (DataAccessException ex) {
-			throw new ResponseStatusException(
-					HttpStatus.INTERNAL_SERVER_ERROR,
-					"Failed to update task",
-					ex
-			);
-		}
+        return TaskResponse.from(taskRepository.save(task));
+    }
+
+    @Transactional
+    public TaskResponse updateTask(Long id, UpdateTaskRequest request) {
+        Task task = findTaskById(id);
+
+        if (request.getTitle() != null) {
+            task.setTitle(request.getTitle());
+        }
+
+        if (request.getDescription() != null) {
+            task.setDescription(request.getDescription());
+        }
+
+        if (request.getStatus() != null) {
+            task.setStatus(request.getStatus());
+        }
+
+        if (request.getDueDate() != null) {
+            task.setDueDate(request.getDueDate());
+        }
+
+        return TaskResponse.from(taskRepository.save(task));
     }
 
     @Transactional
     public void deleteTask(Long id) {
-        try {
-			Task task = getTaskById(id);
-			taskRepository.delete(task);
-		} catch (DataAccessException ex) {
-			throw new ResponseStatusException(
-					HttpStatus.INTERNAL_SERVER_ERROR,
-					"Failed to delete task",
-					ex
-			);
-		}
+        Task task = findTaskById(id);
+        taskRepository.delete(task);
+    }
+
+    private Task findTaskById(Long id) {
+        return taskRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Task not found with id: " + id
+            ));
     }
 }
